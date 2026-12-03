@@ -21,7 +21,7 @@ public class MarkdownConverter
     // Matches a <figure> element containing an <img>. SunEditor wraps every inserted image in
     // a <figure> with many custom data-* attributes that ReverseMarkdown cannot handle.
     private static readonly Regex FigureImagePattern = new(
-        @"<figure[^>]*>.*?<img\b([^>]*)>.*?</figure>",
+        @"<figure[^>]*>.*?<img\b((?:(?!\?v=)[^>])*)(?:\?v=[^""]*)?([^>]*)>.*?</figure>",
         RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     // Used inside the replacement to extract individual attributes from the <img> tag.
@@ -113,7 +113,7 @@ public class MarkdownConverter
     private static string NormalizeFigureImages(string html)
     {
         return FigureImagePattern.Replace(html, m => {
-            var attrs = m.Groups[1].Value;
+            var attrs = m.Groups[1].Value + m.Groups[2].Value;
             var src = SrcPattern.Match(attrs).Groups[1].Value;
             var alt = AltPattern.Match(attrs).Groups[1].Value;
             return $"<img src=\"{src}\" alt=\"{alt}\">";
