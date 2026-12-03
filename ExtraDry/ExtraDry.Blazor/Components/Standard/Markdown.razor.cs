@@ -1,6 +1,9 @@
 namespace ExtraDry.Blazor.Components.Standard;
 
-public partial class Markdown : ComponentBase
+public partial class Markdown(
+    IMarkdownImageService ImageService,
+    MarkdownEditorInterop EditorInterop)
+    : ComponentBase
 {
     [Parameter]
     public string Value { get; set; } = "";
@@ -28,20 +31,10 @@ public partial class Markdown : ComponentBase
     public Dictionary<string, string>? LinkBookmarks { get; set; }
 
     /// <summary>
-    /// The nearest enclosing
-    /// against the nearest scope, instead of being embedded as base-64 in the markdown, and the
-    /// gallery shows the images of all enclosing scopes.
+    /// The nearest enclosing images scope, which is used to determine where images are uploaded and how they are displayed.
     /// </summary>
-    [CascadingParameter(Name = "MarkdownImageScope")]
+    [CascadingParameter]
     public MarkdownImageScope? ImageScope { get; set; }
-
-    [Inject]
-    private MarkdownEditorInterop EditorInterop { get; set; } = null!;
-
-    [Inject]
-    private IServiceProvider Services { get; set; } = null!;
-
-    private IMarkdownImageService? ImageService => Services.GetService(typeof(IMarkdownImageService)) as IMarkdownImageService;
 
     private bool CanUploadImages => ImageScope != null && ImageService != null;
 
@@ -97,12 +90,18 @@ public partial class Markdown : ComponentBase
             };
             await EditorInterop.InitializeAsync(editorId, dotNetRef, options);
             initialized = true;
-            var html = MarkdownConverter.ToHtml(Value, responsiveImages: false);
-            await EditorInterop.SetContentAsync(editorId, html);
-            lastPushedMarkdown = Value;
+            await SetContent();
         }
         else if(initialized && !ReadOnly && Value != lastPushedMarkdown) {
+            await SetContent();
+        }
+
+        async Task SetContent()
+        {
             var html = MarkdownConverter.ToHtml(Value, responsiveImages: false);
+            if(ImageScope is not null) {
+                html = ImageScope.CacheBustImages(html);
+            }
             await EditorInterop.SetContentAsync(editorId, html);
             lastPushedMarkdown = Value;
         }
