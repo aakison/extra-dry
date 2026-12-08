@@ -122,26 +122,50 @@ public partial class DryTable<TItem> : ComponentBase, IDisposable, IExtraDryComp
             QueryBuilderAccessor = new QueryBuilderAccessor(Decorator);
             QueryBuilderAccessor.QueryBuilder.OnChanged += Query_Changed;
         }
-        if(LocalListClient is null) {
-            if(ItemsClient is not null) {
+        if(ItemsClient is not null) {
+            if(!ReferenceEquals(ItemsClient, lastBoundItemsClient)) {
+                lastBoundItemsClient = ItemsClient;
+                lastBoundItems = null;
                 LocalListClient = ItemsClient;
-            }
-            else if(Items is not null) {
-                LocalListClient = new InMemoryListClient<TItem>([.. Items]);
-            }
-            else {
-                throw new InvalidOperationException($"Either Items or ItemsClient must be provided for {typeof(TItem).Name}");
+                RebuildClientChain();
             }
         }
-        CachingItemsListClient ??= new CachingListClient<TItem>(LocalListClient);
-        ProjectionListClient ??= new ProjectionListClient<TItem, ListItemInfo<TItem>>(CachingItemsListClient,
+        else if(Items is not null) {
+            if(!ReferenceEquals(Items, lastBoundItems)) {
+                lastBoundItems = Items;
+                lastBoundItemsClient = null;
+                LocalListClient = new InMemoryListClient<TItem>([.. Items]);
+                RebuildClientChain();
+            }
+        }
+        else if(LocalListClient is null) {
+            throw new InvalidOperationException($"Either Items or ItemsClient must be provided for {typeof(TItem).Name}");
+        }
+    }
+
+    /// <summary>
+    /// Rebuilds the caching and projection clients whenever the bound `Items`/`ItemsClient`
+    /// reference changes, so the table reflects the new data instead of the first snapshot ever
+    /// bound to it.
+    /// </summary>
+    private void RebuildClientChain()
+    {
+        CachingItemsListClient = new CachingListClient<TItem>(LocalListClient!);
+        ProjectionListClient = new ProjectionListClient<TItem, ListItemInfo<TItem>>(CachingItemsListClient,
                 e => new ListItemInfo<TItem> { Item = e, IsLoaded = true });
+        if(VirtualContainer != null) {
+            _ = VirtualContainer.RefreshDataAsync();
+        }
     }
 
     // ItemsClient - optionally passed by user.
     // LocalListClient - either memory list client around items, or ItemsClient
     // CachingItemsListClient - caching wrapper around LocalListClient
     // ProjectionListClient - wrapper around CachingItemsListClient to project TItem to ListItemInfo<TItem>
+
+    private ICollection<TItem>? lastBoundItems;
+
+    private IListClient<TItem>? lastBoundItemsClient;
 
     private IListClient<TItem>? LocalListClient { get; set; }
 
