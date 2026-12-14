@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
@@ -28,7 +28,7 @@
 	<Import Project="..\CommonAnalyzers.targets" />
 	<Import Project="..\VulnerabilityFixes.targets" />
 	<ItemGroup>
-	  <PackageReference Update="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+	  <PackageReference Update="System.Security.Cryptography.Pkcs" Version="10.0.16" />
 	</ItemGroup>
 
 </Project>
