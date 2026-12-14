@@ -31,7 +31,15 @@ public class PagedListQueryable<T> : FilteredListQueryable<T>
         return CreatePagedCollection(list, count);
     }
 
-    private PagedCollection<T> CreatePagedCollection(List<T> items, int count)
+    public async Task<PagedCollection<TProjection>> ToPagedCollectionAsync<TProjection>(Func<T, TProjection> selector, CancellationToken cancellationToken = default)
+    {
+        var list = await ToListAsync(PagedQuery, cancellationToken);
+        var count = await FilteredQuery.CountAsync(cancellationToken);
+        var projectedList = list.Select(selector).ToList();
+        return CreatePagedCollection(projectedList, count);
+    }
+
+    private PagedCollection<TCollection> CreatePagedCollection<TCollection>(List<TCollection> items, int count)
     {
         var query = (Query as PageQuery)!;
         var skip = query.Skip;
@@ -54,7 +62,7 @@ public class PagedListQueryable<T> : FilteredListQueryable<T>
             ? lastToken.Next(skip, take)
             : new ContinuationToken(Query.Filter, sort, count, previousTake);
 
-        return new PagedCollection<T> {
+        return new PagedCollection<TCollection> {
             Items = items,
             Filter = nextToken.Filter,
             Sort = nextToken.Sort,
