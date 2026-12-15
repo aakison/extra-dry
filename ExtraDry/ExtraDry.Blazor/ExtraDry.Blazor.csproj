@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
     <NoWarn>ENC0033;ENC0047</NoWarn>
@@ -49,9 +49,9 @@
 
 	<ItemGroup>
 		<PackageReference Include="Markdig" Version="0.40.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.16" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
 		<PackageReference Include="ReverseMarkdown" Version="4.6.0" />
 	</ItemGroup>
 
@@ -69,6 +69,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Update="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Update="System.Security.Cryptography.Pkcs" Version="11.0.1" />
   </ItemGroup>
 </Project>
