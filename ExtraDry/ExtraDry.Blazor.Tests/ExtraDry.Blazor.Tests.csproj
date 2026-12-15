@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<IsPackable>false</IsPackable>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
@@ -28,7 +28,7 @@
 	<Import Project="..\CommonAnalyzers.targets" />
 	<Import Project="..\VulnerabilityFixes.targets" />
 	<ItemGroup>
-	  <PackageReference Update="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+	  <PackageReference Update="System.Security.Cryptography.Pkcs" Version="11.0.1" />
 	</ItemGroup>
 
 </Project>
