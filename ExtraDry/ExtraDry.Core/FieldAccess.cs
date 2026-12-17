@@ -13,7 +13,9 @@ public enum FieldAccess {
     ReadWrite,
 
     /// <summary>
-    /// The property is write-on-create, values are allowed on creation but blocked on update.
+    /// The property is write-on-create, values are allowed on creation but blocked on update. Null
+    /// or default values are ignored on creation, so the new object keeps its own initial value
+    /// (e.g. a server-generated Uuid). Use [NotEmpty] when a value must be supplied on create.
     /// </summary>
     WriteOnCreate,
 
