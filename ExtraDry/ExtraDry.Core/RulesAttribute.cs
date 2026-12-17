@@ -27,7 +27,7 @@ public sealed class RulesAttribute : Attribute
                 UpdateAction = RuleAction.Allow;
                 break;
             case FieldAccess.WriteOnCreate:
-                CreateAction = RuleAction.Allow;
+                CreateAction = RuleAction.IgnoreDefaults;
                 UpdateAction = RuleAction.Block;
                 break;
             case FieldAccess.Computed:
