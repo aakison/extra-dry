@@ -91,18 +91,22 @@ public class DryInputNumericTests
         HtmlAssert.TagNoAttribute(fragment, "input", "aria-attribute");
     }
 
+    public static TheoryData<decimal?, string> NullableDecimalShowsProperValueData => new() {
+        { 0.0m, "0.00" },
+        { 1.0m, "1.00" },
+        { 1.0001m, "1.00" },
+        { 0.9999m, "1.00" },
+        { 1.005m, "1.01" },
+        { 1.0049m, "1.00" },
+        { null, "empty" },
+    };
+
     [Theory]
-    [InlineData(0.0, "0.00")]
-    [InlineData(1.0, "1.00")]
-    [InlineData(1.0001, "1.00")]
-    [InlineData(0.9999, "1.00")]
-    [InlineData(1.005, "1.01")]
-    [InlineData(1.0049, "1.00")]
-    [InlineData(null, "empty")]
-    public void NullableDecimalShowsProperValue(double? value, string expected)
+    [MemberData(nameof(NullableDecimalShowsProperValueData))]
+    public void NullableDecimalShowsProperValue(decimal? value, string expected)
     {
         using var context = new Bunit.TestContext();
-        var model = new NullNumericModel() { Numeric = (decimal?)value };
+        var model = new NullNumericModel() { Numeric = value };
         var description = new DecoratorInfo(model.GetType(), model);
         var property = description.FormProperties.First(e => e.Property.Name == nameof(NullNumericModel.Numeric));
 
