@@ -283,7 +283,10 @@ public static class Slug
 
     private static string TrimEnd(string value, string end)
     {
-        if(value.EndsWith(end, StringComparison.InvariantCultureIgnoreCase)) {
+        // Only trim a whole word, so names such as "Empty" or "Zinc" keep their last letters.
+        if(value.Length > end.Length
+            && value.EndsWith(end, StringComparison.InvariantCultureIgnoreCase)
+            && !IsAsciiLetterOrDigit(value[value.Length - end.Length - 1])) {
             return value.Substring(0, value.Length - end.Length).TrimEnd();
         }
         else {
