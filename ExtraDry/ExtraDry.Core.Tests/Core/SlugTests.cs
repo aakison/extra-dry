@@ -264,6 +264,18 @@ public class SlugTests
         Assert.Equal("Test", slug);
     }
 
+    [Theory]
+    [InlineData("Empty", "empty")]
+    [InlineData("Zinc", "zinc")]
+    [InlineData("Bathe", "bathe")]
+    [InlineData("Empty Pty", "empty")]
+    public void KeepEndingsThatArePartOfAWord(string name, string expected)
+    {
+        var slug = Slug.ToSlug(name);
+
+        Assert.Equal(expected, slug);
+    }
+
     [Fact]
     public void RandomWebStringIsRandomEnough()
     {
