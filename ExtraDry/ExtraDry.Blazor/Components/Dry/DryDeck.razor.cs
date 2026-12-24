@@ -317,10 +317,11 @@ public partial class DryDeck<TItem> : ComponentBase, IDisposable, IExtraDryCompo
             request.CancellationToken.ThrowIfCancellationRequested();
             if(InternalItems.Count == 0) {
                 Logger.LogConsoleVerbose("Loading initial items from remote service.");
-                var firstPage = PageFor(request.StartIndex);
-                var firstIndex = FirstItemOnPage(firstPage);
-                builder.Skip = firstIndex;
+                // Always start at the first page; after a filter or sort the deck can still be scrolled down.
+                builder.Skip = 0;
                 var items = await accessor.GetItemsAsync(builder.Build(), request.CancellationToken);
+                // A refresh may have cleared InternalItems while waiting, don't fill it with old results.
+                request.CancellationToken.ThrowIfCancellationRequested();
                 var infos = new ListItemsProviderResult<TItem>(items);
                 var count = infos.ItemInfos.Count;
                 var total = infos.Total;
@@ -341,11 +342,12 @@ public partial class DryDeck<TItem> : ComponentBase, IDisposable, IExtraDryCompo
                     builder.Skip = firstIndex;
                     if(!AllItemsCached(firstIndex, accessor.PageSize)) {
                         var items = await accessor.GetItemsAsync(builder.Build(), request.CancellationToken);
+                        request.CancellationToken.ThrowIfCancellationRequested();
                         var infos = new ListItemsProviderResult<TItem>(items);
                         var count = infos.ItemInfos.Count;
                         var total = infos.Total;
                         var index = firstIndex;
-                        foreach(var item in infos.ItemInfos) {
+                        foreach(var item in infos.ItemInfos.Take(InternalItems.Count - firstIndex)) {
                             var info = InternalItems[index++];
                             info.Item = item.Item;
                             info.IsLoaded = item.IsLoaded;
@@ -360,8 +362,9 @@ public partial class DryDeck<TItem> : ComponentBase, IDisposable, IExtraDryCompo
             }
             ItemsProviderResult<ListItemInfo<TItem>> result;
             if(InternalItems.Count > 0) {
-                var count = Math.Min(request.Count, InternalItems.Count);
-                var items = InternalItems.GetRange(request.StartIndex, count);
+                var start = Math.Min(request.StartIndex, InternalItems.Count);
+                var count = Math.Min(request.Count, InternalItems.Count - start);
+                var items = InternalItems.GetRange(start, count);
                 result = new ItemsProviderResult<ListItemInfo<TItem>>(items, InternalItems.Count);
             }
             else {
