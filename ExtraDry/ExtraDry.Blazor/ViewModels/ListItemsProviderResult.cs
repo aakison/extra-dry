@@ -15,9 +15,7 @@ public class ListItemsProviderResult<T>
             IsExpanded = IsExpanded(e),
         }).ToList();
         Count = result.Count;
-        Total = Collection is PagedCollection<T> paged ? paged.Total :
-                Collection is PagedHierarchyCollection<T> pagedHierarchy ? pagedHierarchy.Total :
-                Collection.Count;
+        Total = result.Total;
     }
 
     public ListItemsProviderResult(BaseCollection<T> collection)
