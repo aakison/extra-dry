@@ -3,6 +3,11 @@
     display: flex;
   }
 
+  /* .NET 11's Virtualize leaves scroll anchoring on, which can run the scroll away to the end (dotnet/aspnetcore#70541). */
+  dry-table dry-tbody {
+    overflow-anchor: none;
+  }
+
   dry-table ::deep dry-tr {
     display: grid;
   }
