@@ -28,9 +28,7 @@ public static partial class ExtraDryEndpointRouteBuilderExtensions
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("SvgAtlas");
 
         var documentIcons = icons
-            .Where(i => i.SvgRenderType == SvgRenderType.Atlas
-                && i.ImagePath != null
-                && i.ImagePath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+            .Where(i => i.IsInAtlas)
             .ToList();
         var fallbackIcons = IconInfo.FallbackIcons.Values.Where(e => !documentIcons.Any(i => i.Key == e.Key));
         documentIcons = documentIcons.Concat(fallbackIcons).ToList();
