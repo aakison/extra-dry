@@ -71,6 +71,13 @@ public class IconInfo
     public SvgRenderType SvgRenderType { get; set; } = SvgRenderType.Atlas;
 
     /// <summary>
+    /// Indicates if the icon is part of the SVG atlas. `Atlas` is the default render type, even for
+    /// images that aren't SVGs (e.g. PNG), so the type of the image must also be checked.
+    /// </summary>
+    internal bool IsInAtlas => SvgRenderType == SvgRenderType.Atlas
+        && (ImagePath?.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    /// <summary>
     /// If the icon is an SVG, this is the reformatted SVG body to insert into the page that uses a
     /// reference to either the atlas version or the file version of the SVG.
     /// </summary>

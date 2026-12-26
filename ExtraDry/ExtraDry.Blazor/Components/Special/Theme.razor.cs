@@ -162,7 +162,7 @@ public partial class Theme(
         await Task.Yield();
 
         foreach(var icon in Icons!) {
-            if(icon.SvgRenderType == SvgRenderType.Atlas) {
+            if(icon.IsInAtlas) {
                 var viewBox = (viewBoxManifest?.TryGetValue(icon.Key, out var vb) ?? false) ? $" {vb}" : "";
                 var classes = DataConverter.JoinNonEmpty(" ", icon.CssClass, "additional-classes");
                 icon.SvgInlineBody = $@"<svg class=""{classes}""{viewBox}><title>{icon.AlternateText}</title><use href=""#{icon.Key}""></use></svg>";
@@ -180,7 +180,7 @@ public partial class Theme(
     {
         var version = $"?v={Version}";
         foreach(var icon in CachedIcons.Values) {
-            if(icon.SvgRenderType != SvgRenderType.Atlas) {
+            if(!icon.IsInAtlas) {
                 continue;
             }
             icon.SvgInlineBody = $@"<svg class=""{icon.CssClass} additional-classes""><title>{icon.AlternateText}</title><use href=""/bundles/atlas.svg{version}#{icon.Key}""></use></svg>";
